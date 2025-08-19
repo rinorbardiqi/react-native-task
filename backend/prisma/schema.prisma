@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tracker {
+  id        String    @id @default(cuid())
+  name      String
+  icon      String
+  units     String
+  habitType HabitType
+  entries   Entry[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("trackers")
+}
+
+model Entry {
+  id        String   @id @default(cuid())
+  value     Float
+  date      DateTime
+  trackerId String
+  tracker   Tracker  @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("entries")
+}
+
+enum HabitType {
+  HABIT_BUILDER
+  HABIT_BREAKER
+}
